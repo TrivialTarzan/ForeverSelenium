@@ -45,8 +45,10 @@ public class OrderConfirmationPage extends BasePage {
     }
 
     public void confirmPersonalInformation() {
+        // This step is already done if the user is logged in
+        wait.until(driver -> confirmPersonalInfoButton.isDisplayed() || confirmAddressButton.isDisplayed());
         if (confirmPersonalInfoButton.isDisplayed()) {
-            confirmPersonalInfoButton.click();
+            click(confirmPersonalInfoButton);
         }
     }
 
@@ -60,16 +62,16 @@ public class OrderConfirmationPage extends BasePage {
 
     public void selectPaymentMethod(String paymentMethod) {
         if (paymentMethod.equals("Pay by Check")) {
-            payByCheckCheckbox.click();
+            select(payByCheckCheckbox);
         } else if (paymentMethod.equals("Pay by bank wire")) {
-            payByBankWireCheckbox.click();
+            select(payByBankWireCheckbox);
         } else {
             throw new IllegalArgumentException("Unknown payment method: " + paymentMethod);
         }
     }
 
     public void agreeToTermsOfService() {
-        termsOfServiceCheckbox.click();
+        select(termsOfServiceCheckbox);
     }
 
     public String getOrderAmount() {
