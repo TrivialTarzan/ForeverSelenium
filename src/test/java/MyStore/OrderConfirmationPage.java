@@ -3,17 +3,9 @@ package MyStore;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.time.Duration;
-import java.util.Objects;
-
-public class OrderConfirmationPage {
-
-    private final WebDriver driver;
+public class OrderConfirmationPage extends BasePage {
 
     @FindBy(name = "confirm-addresses")
     private WebElement confirmAddressButton;
@@ -40,7 +32,7 @@ public class OrderConfirmationPage {
     private WebElement payByBankWireCheckbox;
 
     @FindBy(id = "conditions_to_approve[terms-and-conditions]")
-    private WebElement termsOfServiceChceckbox;
+    private WebElement termsOfServiceCheckbox;
 
     @FindBy(xpath = "//button[contains(text(), 'Place order')]")
     private WebElement submitButton;
@@ -49,8 +41,7 @@ public class OrderConfirmationPage {
     private WebElement orderAmountText;
 
     public OrderConfirmationPage(WebDriver driver) {
-        this.driver = driver;
-        PageFactory.initElements(driver, this);
+        super(driver);
     }
 
     public void confirmPersonalInformation() {
@@ -60,39 +51,35 @@ public class OrderConfirmationPage {
     }
 
     public void confirmAddress() {
-        if (confirmAddressButton.isDisplayed()) {
-            confirmAddressButton.click();
-        }
+        click(confirmAddressButton);
     }
 
     public void confirmShippingMethod() {
-        if (confirmDeliveryOptionButton.isDisplayed()) {
-            confirmDeliveryOptionButton.click();
-        }
+        click(confirmDeliveryOptionButton);
     }
 
     public void selectPaymentMethod(String paymentMethod) {
-        if (Objects.equals(paymentMethod, "Pay by Check")) {
+        if (paymentMethod.equals("Pay by Check")) {
             payByCheckCheckbox.click();
-        } else if (Objects.equals(paymentMethod, "Pay by bank wire")) {
+        } else if (paymentMethod.equals("Pay by bank wire")) {
             payByBankWireCheckbox.click();
+        } else {
+            throw new IllegalArgumentException("Unknown payment method: " + paymentMethod);
         }
     }
 
     public void agreeToTermsOfService() {
-        termsOfServiceChceckbox.click();
+        termsOfServiceCheckbox.click();
     }
 
     public String getOrderAmount() {
-        return orderAmountText.getText();
+        return getText(orderAmountText);
     }
 
     public void placeOrder() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
         Actions actions = new Actions(driver);
         actions.moveToElement(submitButton).perform();
-        wait.until(ExpectedConditions.elementToBeClickable(submitButton));
-        submitButton.click();
+        click(submitButton);
     }
 
 }

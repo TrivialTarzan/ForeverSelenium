@@ -4,7 +4,6 @@ import MyStore.*;
 import MyStore.Screenshots.Screenshot;
 import MyStore.WebDriverHooks.WebDriverHooks;
 import io.cucumber.java.en.And;
-import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.openqa.selenium.WebDriver;
@@ -18,49 +17,39 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class SuccessfulPurchaseSteps {
 
     private final WebDriver driver;
-    private final String URL = "https://mystore-testlab.coderslab.pl";
-    private String screenshotPath = "src/test/java/MyStore/Screenshots/SavedScreenshots";
-    private AccountPage accountPage;
-    private MainPage mainPage;
+    private final String screenshotPath = "target/screenshots";
     private SearchResultPage searchResultPage;
     private ProductPage productPage;
     private CheckoutPage checkoutPage;
     private OrderConfirmationPage orderConfirmationPage;
-    private String orderAmount;
+    private OrderPlacedPage orderPlacedPage;
+    private String productName;
+    private String expectedTotalPrice;
 
 
     public SuccessfulPurchaseSteps(WebDriverHooks hooks) {
         this.driver = hooks.getDriver();
     }
 
-    @Given("I am on the main page")
-    public void navigateToMainPage() {
-        driver.get(URL);
-        mainPage = new MainPage(driver);
-    }
-
-    @Then("^I log into my account with email: (.*) and password: (.*)$")
-    public void logIntoAccount(String email, String password) {
-        mainPage.clickOnSignInButton();
-
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.loginAs(email, password);
-    }
-
-    @When("^I search for the product: (.*)$")
-    public void searchForProduct(String productName) {
-        mainPage.findProduct(productName);
+    // Products left in the cart by an earlier test would change the total price
+    @And("my cart is empty")
+    public void emptyTheCart() {
+        checkoutPage = new CheckoutPage(driver);
+        checkoutPage.open();
+        checkoutPage.removeAllProducts();
+        assertEquals("There are no more items in your cart", checkoutPage.getEmptyCartMessage());
     }
 
     @And("^I verify the product: (.*) is displayed on the screen$")
     public void verifyProductIsDisplayed(String productName) {
+        this.productName = productName;
         searchResultPage = new SearchResultPage(driver);
         assertTrue(searchResultPage.isProductDisplayed(productName));
     }
 
     @Then("^I navigate to the product page, check if the discount is displayed and equals: (.*)$")
     public void navigateToProductPageAndCheckDiscount(String discount) {
-        searchResultPage.selectProduct();
+        searchResultPage.selectProduct(productName);
 
         productPage = new ProductPage(driver);
         assertTrue(productPage.isDiscountDisplayed());
@@ -79,7 +68,7 @@ public class SuccessfulPurchaseSteps {
     @Then("^I verify the material composition of the product: (.*)$")
     public void checkMaterialCompositionOfProduct(String expectedMaterial) {
         productPage.selectProductDetails();
-        assertEquals(expectedMaterial, productPage.getMaterialComposition(), expectedMaterial + " " + productPage.getMaterialComposition());
+        assertEquals(expectedMaterial, productPage.getMaterialComposition());
     }
 
     @And("^I verify that there are more than (.*) items available in stock$")
@@ -101,7 +90,8 @@ public class SuccessfulPurchaseSteps {
     @And("^verify the price (.*) for the (.*) products matches the total price$")
     public void verifyPriceForProductsMatchesTotalPrice(String price, String quantity) {
         checkoutPage = new CheckoutPage(driver);
-        assertTrue(checkoutPage.verifyPriceCorrect(price, quantity));
+        expectedTotalPrice = CheckoutPage.calculateTotalPrice(price, quantity);
+        assertEquals(expectedTotalPrice, checkoutPage.getTotalPrice());
     }
 
     @Then("^I select (.*) payment method and confirm my order$")
@@ -113,16 +103,33 @@ public class SuccessfulPurchaseSteps {
         orderConfirmationPage.confirmAddress();
         orderConfirmationPage.confirmShippingMethod();
         orderConfirmationPage.selectPaymentMethod(paymentMethod);
-        orderAmount = orderConfirmationPage.getOrderAmount();
+        assertTrue(orderConfirmationPage.getOrderAmount().contains(expectedTotalPrice));
         orderConfirmationPage.agreeToTermsOfService();
         orderConfirmationPage.placeOrder();
+    }
+
+    @Then("I verify that my order is confirmed and the total price is correct")
+    public void verifyOrderIsConfirmed() {
+        orderPlacedPage = new OrderPlacedPage(driver);
+        assertTrue(orderPlacedPage.getConfirmationMessage().toLowerCase().contains("your order is confirmed"));
+        assertEquals(expectedTotalPrice, orderPlacedPage.getTotalPrice());
+    }
+
+    @When("I remove the product from the cart")
+    public void removeProductFromCart() {
+        checkoutPage.removeAllProducts();
+    }
+
+    @Then("^I verify that the cart message is displayed: (.*)$")
+    public void verifyCartMessageDisplayed(String message) {
+        assertEquals(message, checkoutPage.getEmptyCartMessage());
     }
 
     @And("I take a screenshot with a confirmation that my order was placed successfully")
     public void takeScreenshotWithConfirmationThatOrderWasPlacedSuccessfully() {
         LocalDateTime currentDateTime = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
-        String fileName = currentDateTime.format(formatter) + ".png";
+        String fileName = currentDateTime.format(formatter);
         Screenshot.takeFullPageScreenshot(driver, screenshotPath, fileName);
     }
 }

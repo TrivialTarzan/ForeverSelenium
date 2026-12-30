@@ -3,11 +3,8 @@ package MyStore;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 
-public class LoginPage {
-
-    private final WebDriver driver;
+public class LoginPage extends BasePage {
 
     @FindBy(id = "field-email")
     private WebElement emailInput;
@@ -18,18 +15,20 @@ public class LoginPage {
     @FindBy(id = "submit-login")
     private WebElement submitButton;
 
+    @FindBy(className = "alert-danger")
+    private WebElement errorMessage;
+
     public LoginPage(WebDriver driver) {
-        this.driver = driver;
-        PageFactory.initElements(driver, this);
+        super(driver);
     }
 
     public void loginAs(String email, String password) {
-        emailInput.clear();
-        emailInput.sendKeys(email);
+        type(emailInput, email);
+        type(passwordInput, password);
+        click(submitButton);
+    }
 
-        passwordInput.clear();
-        passwordInput.sendKeys(password);
-
-        submitButton.click();
+    public String getErrorMessage() {
+        return getText(errorMessage);
     }
 }

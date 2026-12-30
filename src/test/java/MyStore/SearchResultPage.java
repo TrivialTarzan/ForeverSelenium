@@ -4,33 +4,27 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
-import java.util.List;
+public class SearchResultPage extends BasePage {
 
-public class SearchResultPage {
-
-    private final WebDriver driver;
-
-    @FindBy(className = "product-thumbnail")
-    private WebElement productElement;
-
-    @FindBy(className = "product-thumbnail")
-    private List<WebElement> listOfProducts;
-
+    @FindBy(css = ".page-not-found h4")
+    private WebElement noResultsMessage;
 
     public SearchResultPage(WebDriver driver) {
-        this.driver = driver;
-        PageFactory.initElements(driver, this);
+        super(driver);
     }
 
     public boolean isProductDisplayed(String productName) {
-       WebElement product = driver.findElement(By.linkText(productName));
-       return product.isDisplayed();
+        WebElement product = wait.until(ExpectedConditions.visibilityOfElementLocated(By.linkText(productName)));
+        return product.isDisplayed();
     }
 
-    public void selectProduct() {
-        productElement.click();
+    public void selectProduct(String productName) {
+        click(driver.findElement(By.linkText(productName)));
     }
 
+    public String getNoResultsMessage() {
+        return getText(noResultsMessage);
+    }
 }
