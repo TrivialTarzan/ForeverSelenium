@@ -8,7 +8,8 @@ Feature: Performing successful/unsuccessful purchase
   Scenario Outline: Successful purchase
 
     Given I am on the main page
-    Then I log into my account with email: <email> and password: <password>
+    Then I log into my account with email: <email>
+    And my cart is empty
     When I search for the product: <productName>
     And I verify the product: <productName> is displayed on the screen
     Then I navigate to the product page, check if the discount is displayed and equals: <discount>
@@ -19,9 +20,10 @@ Feature: Performing successful/unsuccessful purchase
     Then I proceed to checkout
     And verify the price <price> for the <quantity> products matches the total price
     Then I select <paymentMethod> payment method and confirm my order
+    And I verify that my order is confirmed and the total price is correct
     And I take a screenshot with a confirmation that my order was placed successfully
 
 
     Examples:
-      |email               | password| productName                |discount|size |quantity| material| stock| price | paymentMethod   |
-      |corruptedmind@die.net| Modulo | Hummingbird Printed Sweater| 20%     | M   | 5     | Cotton  | 1000 | 28.72 | Pay by Check    |
+      |email                | productName                |discount|size |quantity| material| stock| price | paymentMethod   |
+      |corruptedmind@die.net| Hummingbird Printed Sweater| 20%     | M   | 5     | Cotton  | 1000 | 28.72 | Pay by Check    |

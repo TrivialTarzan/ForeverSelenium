@@ -6,8 +6,9 @@ import org.junit.runner.RunWith;
 @RunWith(Cucumber.class)
 @CucumberOptions(
         features = "src/Cucumber/Features/",
-        plugin = {"pretty","html:out"},
-        tags = "@successful-purchase"
+        glue = "MyStore",
+        plugin = {"pretty","html:target/cucumber-report.html"},
+        tags = "@my-store"
 )
 
 public class RunTest {
